@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Attendance - Student Manager</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>Student Manager</h2>
+        <a href="students.html">Student Details</a>
+        <a href="attendance.html" class="active">Attendance</a>
+        <a href="activity.html">Activity</a>
+
+        <div class="sidebar-bottom">
+            <button class="btn-logout" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Attendance</h1>
+            <div class="flex gap-10">
+                <select id="classFilter" onchange="loadAttendance(); loadAttendanceReport();">
+                    <option value="">Select a Class</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('mark-tab', this)">Mark Attendance</button>
+                <button class="tab" onclick="switchTab('report-tab', this)">Attendance Report</button>
+            </div>
+
+            <div id="mark-tab" class="tab-content active">
+                <div class="flex gap-10 align-center flex-space-between" style="margin-bottom: 20px;">
+                    <div class="flex gap-10 align-center">
+                        <input type="date" id="dateFilter">
+                        <button class="btn" id="loadAttendanceBtn" onclick="loadAttendance()">Load</button>
+                    </div>
+                    <button class="btn btn-success" id="saveAttendanceBtn" onclick="saveAllAttendance()">Save All</button>
+                </div>
+
+                <table id="attendanceTable">
+                    <thead>
+                        <tr>
+                            <th>Reg No</th>
+                            <th>Name</th>
+                            <th>Status (Mark)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="report-tab" class="tab-content">
+                <div class="flex gap-10 align-center flex-space-between" style="margin-bottom: 20px;">
+                    <div class="flex gap-10 align-center">
+                        <input type="date" id="reportFromDate" title="From Date">
+                        <input type="date" id="reportToDate" title="To Date">
+                        <button class="btn" id="loadReportBtn" onclick="loadAttendanceReport()">Load Report</button>
+                    </div>
+                    <button class="btn btn-success" id="exportReportBtn" onclick="exportAttendanceReport()">Export Excel</button>
+                </div>
+                <table id="attendanceReportTable">
+                    <thead>
+                        <tr>
+                            <th>Reg No</th>
+                            <th>Name</th>
+                            <th>Total Working Days</th>
+                            <th>Total Present</th>
+                            <th>Total Absent</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await apiCall('/api/auth/logout', 'POST');
+            localStorage.removeItem('session');
+            window.location.href = 'login.html';
+        });
+
+        document.getElementById('dateFilter').valueAsDate = new Date();
+
+        // Set default dates for attendance report (first day of current month to today)
+        const today = new Date();
+        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        document.getElementById('reportFromDate').valueAsDate = firstDayOfMonth;
+        document.getElementById('reportToDate').valueAsDate = today;
+
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function initKeyboardFlow() {
+            const classFilter = document.getElementById('classFilter');
+            const dateFilter = document.getElementById('dateFilter');
+            const reportFromDate = document.getElementById('reportFromDate');
+            const reportToDate = document.getElementById('reportToDate');
+            const loadAttendanceBtn = document.getElementById('loadAttendanceBtn');
+            const loadReportBtn = document.getElementById('loadReportBtn');
+
+            classFilter.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+
+                const reportTabActive = document.getElementById('report-tab').classList.contains('active');
+                if (reportTabActive) {
+                    loadAttendanceReport();
+                } else {
+                    loadAttendance();
+                }
+            });
+
+            dateFilter.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                loadAttendanceBtn.click();
+            });
+
+            reportFromDate.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                reportToDate.focus();
+            });
+
+            reportToDate.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                loadReportBtn.click();
+            });
+        }
+
+        async function init() {
+            await loadClassesDropdown('classFilter');
+            initKeyboardFlow();
+            // loadAttendance() and loadAttendanceReport() will be called by the dropdown's change event
+        }
+
+        async function loadAttendance() {
+            const classId = document.getElementById('classFilter').value;
+            const date = document.getElementById('dateFilter').value;
+            if (!classId || !date) return;
+
+            const userId = getCurrentUserId();
+            if (!userId) return;
+            const students = await apiCall(`/api/students?class_id=${classId}&user_id=${userId}`);
+            const attendance = await apiCall(`/api/attendance?class_id=${classId}&date=${date}&user_id=${userId}`);
+
+            const tbody = document.querySelector('#attendanceTable tbody');
+            tbody.innerHTML = '';
+
+            students.forEach(s => {
+                const record = attendance.find(a => a.student_id === s.id);
+                const status = record ? record.status : 'Present'; // Default might be Present
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${s.reg_no}</td>
+                    <td>${s.name}</td>
+                    <td>
+                        <label class="switch">
+                            <input type="checkbox" class="attendance-toggle" data-student-id="${s.id}" ${status === 'Present' ? 'checked' : ''}>
+                            <span class="slider"></span>
+                        </label>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function saveAllAttendance() {
+            const classId = document.getElementById('classFilter').value;
+            const date = document.getElementById('dateFilter').value;
+            if (!classId || !date) return showError('Select class and date');
+
+            const toggles = document.querySelectorAll('.attendance-toggle');
+
+            // In a real app we might bulk insert, but for now we loop
+            let count = 0;
+            for (let toggle of toggles) {
+                const studentId = toggle.getAttribute('data-student-id');
+                const status = toggle.checked ? "Present" : "Absent";
+                await apiCall('/api/attendance', 'POST', {
+                    student_id: studentId,
+                    class_id: classId,
+                    date: date,
+                    status: status
+                });
+                count++;
+            }
+            showSuccess(`Saved attendance for ${count} students`);
+        }
+
+        async function loadAttendanceReport() {
+            const classId = document.getElementById('classFilter').value;
+            const fromDate = document.getElementById('reportFromDate').value;
+            const toDate = document.getElementById('reportToDate').value;
+
+            if (!classId) {
+                showWarning('Please select a class first.');
+                return;
+            }
+
+            const tbody = document.querySelector('#attendanceReportTable tbody');
+            tbody.innerHTML = '';
+
+            try {
+                // Fetch independently because backend report endpoint hasn't implemented date filtering yet natively
+                const userId = getCurrentUserId();
+                const students = await apiCall(`/api/students?class_id=${classId}&user_id=${userId}`);
+                let attendance = await apiCall(`/api/attendance?class_id=${classId}&user_id=${userId}`);
+
+                // Perform date boundary limits
+                if (fromDate) attendance = attendance.filter(a => a.date >= fromDate);
+                if (toDate) attendance = attendance.filter(a => a.date <= toDate);
+
+                students.forEach(st => {
+                    const stAtt = attendance.filter(a => a.student_id === st.id);
+                    const present = stAtt.filter(a => a.status === 'Present').length;
+                    const absent = stAtt.filter(a => a.status === 'Absent').length;
+                    const totalWorkingDays = present + absent;
+                    const percentage = totalWorkingDays === 0 ? 0 : Math.round((present / totalWorkingDays) * 100);
+
+                    let badgeClass = 'badge-medium';
+                    if (percentage >= 80) badgeClass = 'badge-high';
+                    else if (percentage < 60) badgeClass = 'badge-low';
+                    if (totalWorkingDays === 0) badgeClass = 'badge-pending';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${st.reg_no}</td>
+                        <td>${st.name}</td>
+                        <td>${totalWorkingDays}</td>
+                        <td>${present}</td>
+                        <td>${absent}</td>
+                        <td><span class="badge ${badgeClass}">${percentage}%</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function exportAttendanceReport() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) return showWarning('Select class to export');
+
+            if (typeof XLSX === 'undefined') {
+                showError('Excel export library not loaded');
+                return;
+            }
+
+            const tbody = document.querySelector('#attendanceReportTable tbody');
+            if (!tbody || tbody.rows.length === 0) {
+                showWarning('No report data to export');
+                return;
+            }
+
+            const table = document.getElementById('attendanceReportTable');
+
+            const rows = [];
+            for (let i = 0; i < table.rows.length; i++) {
+                let row = [];
+                for (let j = 0; j < table.rows[i].cells.length; j++) {
+                    row.push(table.rows[i].cells[j].innerText.trim());
+                }
+                rows.push(row);
+            }
+
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Attendance Report');
+
+            const fromDate = document.getElementById('reportFromDate').value || 'from';
+            const toDate = document.getElementById('reportToDate').value || 'to';
+            const fileName = `attendance_report_${classId}_${fromDate}_to_${toDate}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

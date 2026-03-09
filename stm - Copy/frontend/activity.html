@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity - Student Manager</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        /* Activity-specific extensions */
+        .filter-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: none;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-panel.active {
+            display: flex;
+        }
+
+        .filter-panel input,
+        .filter-panel select {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .cia-settings-panel {
+            background: linear-gradient(135deg, #5f2c82, #49a09d);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .cia-settings-panel.active {
+            display: block;
+        }
+
+        .cia-settings-content h3 {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .cia-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .cia-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 15px;
+            color: #333;
+        }
+
+        .cia-box h4 {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .cia-box label {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .cia-box input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #fee 0%, #fdd 100%);
+            border: 2px solid #f66;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            color: #d32f2f;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .error-message.hidden {
+            display: none;
+        }
+
+        .error-message button {
+            background: none;
+            border: none;
+            color: #d32f2f;
+            font-size: 22px;
+            cursor: pointer;
+            margin-left: 12px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .table-wrap table {
+            width: 100%;
+            min-width: 1050px;
+        }
+
+        .table-wrap table th,
+        .table-wrap table td {
+            padding: 8px 5px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 11px;
+            border: 1px solid #e8e8e8;
+        }
+
+        .table-wrap table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+        }
+
+        .table-wrap table th[colspan] {
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .table-wrap table tbody td:nth-child(1),
+        .table-wrap table tbody td:nth-child(2) {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .table-wrap table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .table-wrap table tr:hover {
+            background: #f0f2f5;
+        }
+
+        .marks-input {
+            width: 100%;
+            max-width: 85px;
+            padding: 10px 6px;
+            border: 1.5px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .marks-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+            outline: none;
+        }
+
+        .computed-input {
+            background: #f3f4f6;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 20px;
+            border-top: 1px solid #eef0f5;
+        }
+
+        .reg-no-cell {
+            font-weight: 700;
+            font-size: 14px;
+            color: #2c3e50;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .activity-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .activity-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            font-size: 12px;
+        }
+
+        .activity-item button {
+            padding: 4px 8px;
+            background: #ff416c;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .activity-item button:hover {
+            background: #e03a60;
+        }
+
+        .modal-action-btn {
+            min-height: 44px;
+            line-height: 1.2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 900px) {
+            .cia-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-panel {
+                flex-direction: column;
+            }
+
+            .filter-panel input,
+            .filter-panel select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <h2>Student System</h2>
+        <a href="students.html">Student Details</a>
+        <a href="attendance.html">Attendance</a>
+        <a href="activity.html" class="active">Activity</a>
+
+        <div class="sidebar-bottom">
+            <button class="btn-logout" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <h1>Activity Gradebook</h1>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="error-message hidden">
+            <span id="errorText"></span>
+            <button onclick="closeErrorMessage()">×</button>
+        </div>
+
+        <!-- Class and Subject Selection -->
+        <div class="card">
+            <div class="flex gap-10 align-center">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label style="margin-bottom: 6px;">Select Class</label>
+                    <select id="classFilter" onchange="onClassChange()" style="width: 100%;">
+                        <option value="">Select a Class</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <label style="margin-bottom: 6px;">Subject Name</label>
+                    <input id="subjectName" type="text" placeholder="Enter Subject Name" oninput="persistSubjectName()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Controls -->
+        <div class="activity-controls">
+            <button class="btn btn-sm" onclick="toggleFilter()">🔍 Filter</button>
+            <button class="btn btn-sm" onclick="toggleCIAFilterPanel()">⚙️ CIA Settings</button>
+            <button class="btn btn-success btn-sm" onclick="openModal()">➕ Add Activity</button>
+            
+            <div style="margin-left: auto; display: flex; gap: 10px; align-items: center;">
+                <select id="summaryType" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 13px; font-weight: 500;">
+                    <option value="cia1">CIA 1 (10)</option>
+                    <option value="cia2">CIA 2 (10)</option>
+                    <option value="mid">Mid Sem (30)</option>
+                </select>
+                <button class="btn btn-sm" onclick="generateSummary()">📊 Generate Summary</button>
+            </div>
+        </div>
+
+        <!-- Filter Panel -->
+        <div class="filter-panel" id="filterPanel">
+            <input id="fReg" type="text" placeholder="Register No" oninput="applyFilter()">
+            <select id="fType" onchange="applyFilter()">
+                <option value="">Select Type</option>
+                <option value="cia1">CIA 1 (10)</option>
+                <option value="cia2">CIA 2 (10)</option>
+                <option value="mid30">Mid (30)</option>
+                <option value="total">Final (40)</option>
+            </select>
+            <input id="fMin" type="number" placeholder="Min" oninput="applyFilter()">
+            <input id="fMax" type="number" placeholder="Max" oninput="applyFilter()">
+            <button class="btn btn-sm btn-warning" onclick="clearFilters()">Clear</button>
+            <button class="btn btn-sm" onclick="toggleFilter()">Close</button>
+        </div>
+
+        <!-- CIA Settings Panel -->
+        <div class="cia-settings-panel" id="ciaFilterPanel">
+            <div class="cia-settings-content">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 style="margin: 0; font-size: 18px;">CIA Calculation Methods</h3>
+                    <button class="btn btn-sm" onclick="toggleCIAFilterPanel()" style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4);">Close</button>
+                </div>
+
+                <div class="cia-grid">
+                    <div class="cia-box">
+                        <h4>CIA 1 (10)</h4>
+                        <label><input type="radio" name="cia1FilterMode" value="highest" checked onchange="setFilterMode('cia1', 'highest')"> Highest among activities</label>
+                        <label><input type="radio" name="cia1FilterMode" value="average-all" onchange="setFilterMode('cia1', 'average-all')"> Average of all activities</label>
+                        <label><input type="radio" name="cia1FilterMode" value="average-best-two" onchange="setFilterMode('cia1', 'average-best-two')"> Average of best two</label>
+                    </div>
+                    <div class="cia-box">
+                        <h4>CIA 2 (10)</h4>
+                        <label><input type="radio" name="cia2FilterMode" value="highest" checked onchange="setFilterMode('cia2', 'highest')"> Highest among activities</label>
+                        <label><input type="radio" name="cia2FilterMode" value="average-all" onchange="setFilterMode('cia2', 'average-all')"> Average of all activities</label>
+                        <label><input type="radio" name="cia2FilterMode" value="average-best-two" onchange="setFilterMode('cia2', 'average-best-two')"> Average of best two</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Display Panel -->
+        <div id="summaryPanel" class="card" style="display: none; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; font-size: 18px; color: #333;">Summary Report</h2>
+                <button class="btn btn-sm btn-danger" onclick="closeSummary()" style="background: #ff416c;">Close</button>
+            </div>
+            <div id="summaryContent" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;"></div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card">
+            <div class="table-wrap">
+                <table>
+                    <thead></thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button class="btn btn-success btn-sm" onclick="exportTableData()">📥 Export</button>
+                <button class="btn btn-sm" onclick="lockMarks()">🔒 Save</button>
+                <button class="btn btn-warning btn-sm" onclick="unlockMarks()">✏️ Edit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Modal -->
+    <div id="activityModal" class="modal-overlay">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0;">Add New Activity</h3>
+                <button onclick="closeModal()" style="background: none; border: none; font-size: 28px; cursor: pointer; color: #667eea; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">×</button>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px;">
+                <label>CIA Type</label>
+                <select id="ciaSelect">
+                    <option value="cia1">CIA 1</option>
+                    <option value="cia2">CIA 2</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Activity Name</label>
+                <input id="activityName" type="text" placeholder="e.g., Quiz 1">
+            </div>
+
+            <div class="form-group">
+                <label>Max Marks</label>
+                   <input id="maxMarks" type="number" placeholder="e.g., 20" min="10" oninput="checkMaxMarksInput()">
+                   <small id="maxMarksError" style="color: #ff416c; font-size: 11px; margin-top: 4px; display: none; font-weight: 600;">Minimum 10 marks required</small>
+            </div>
+
+            <div class="form-group">
+                <label>Activity Date</label>
+                <input id="activityDate" type="date">
+            </div>
+
+            <button class="btn modal-action-btn" id="addActivityBtn" onclick="addActivity()" style="width: 100%; margin-bottom: 10px;">➕ Add Activity</button>
+
+            <div class="modal-activity-list" id="activityList" style="max-height: 180px; overflow-y: auto; min-height: 120px; margin-bottom: 10px; border: 1px solid #e0e0e0; border-radius: 8px; padding: 8px; background: #fafbfc;"></div>
+
+            <button class="btn btn-success modal-action-btn" onclick="closeModal()" style="width: 100%;">✓ Done</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        let students = [];
+        let studentData = [];
+        const tbody = document.getElementById("tbody");
+        let activitiesCIA1 = [];
+        let activitiesCIA2 = [];
+        let filterModeCIA1 = 'highest';
+        let filterModeCIA2 = 'highest';
+
+        const CLASS_STORAGE_KEY = 'activitySelectedClass';
+        const SUBJECT_BY_CLASS_KEY = 'activitySubjectByClass';
+        const MARKS_BY_CLASS_KEY = 'activityMarksByClass';
+        const LOCKED_BY_CLASS_KEY = 'activityLockedByClass';
+        const ACTIVITIES_BY_CLASS_KEY = 'activityActivitiesByClass';
+        const FILTER_MODE_BY_CLASS_KEY = 'activityFilterModeByClass';
+
+        // Logout handler
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await apiCall('/api/auth/logout', 'POST');
+            localStorage.removeItem('session');
+            window.location.href = 'login.html';
+        });
+
+        // Get marks storage key for class
+        function getMarksKey(classId) {
+            return `${MARKS_BY_CLASS_KEY}_${classId}`;
+        }
+
+        // Get lock status key for class
+        function getLockKey(classId) {
+            return `${LOCKED_BY_CLASS_KEY}_${classId}`;
+        }
+
+        function getActivitiesKey(classId) {
+            return `${ACTIVITIES_BY_CLASS_KEY}_${classId}`;
+        }
+
+        function getFilterModeKey(classId) {
+            return `${FILTER_MODE_BY_CLASS_KEY}_${classId}`;
+        }
+
+        function generateActivityId() {
+            return `act_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        function normalizeKeyPart(value) {
+            return String(value || '')
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, '_')
+                .replace(/[^a-z0-9_\-]/g, '');
+        }
+
+        function getActivityFieldKey(prefix, activity) {
+            const stableId = activity?.id || `${normalizeKeyPart(activity?.name)}_${normalizeKeyPart(activity?.date)}_${normalizeKeyPart(activity?.maxMarks)}`;
+            return `${prefix}_${stableId}`;
+        }
+
+        function getLegacyActivityFieldKey(prefix, activity, index) {
+            return `${prefix}_${index}_${normalizeKeyPart(activity?.name)}_${normalizeKeyPart(activity?.date)}_${normalizeKeyPart(activity?.maxMarks)}`;
+        }
+
+        function ensureActivitiesHaveIds() {
+            activitiesCIA1 = activitiesCIA1.map(activity => ({
+                ...activity,
+                id: activity.id || generateActivityId()
+            }));
+
+            activitiesCIA2 = activitiesCIA2.map(activity => ({
+                ...activity,
+                id: activity.id || generateActivityId()
+            }));
+        }
+
+        // Save marks for current class
+        function saveMarksForCurrentClass() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) return;
+
+            const marks = {
+                version: 2,
+                rows: {}
+            };
+
+            document.querySelectorAll('#tbody tr').forEach((row) => {
+                const regNo = (row.cells[1]?.textContent || '').trim();
+                if (!regNo) return;
+
+                marks.rows[regNo] = {};
+                row.querySelectorAll('.marks-input').forEach((input) => {
+                    if (input.readOnly) return;
+                    const fieldKey = input.dataset.fieldKey;
+                    if (!fieldKey) return;
+                    marks.rows[regNo][fieldKey] = input.value || '';
+                });
+            });
+
+            localStorage.setItem(getMarksKey(classId), JSON.stringify(marks));
+        }
+
+        // Load marks for current class
+        function loadMarksForCurrentClass() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) return;
+
+            const marksJSON = localStorage.getItem(getMarksKey(classId));
+            if (!marksJSON) return;
+
+            try {
+                const marks = JSON.parse(marksJSON);
+
+                if (!marks || marks.version !== 2 || !marks.rows) {
+                    localStorage.removeItem(getMarksKey(classId));
+                    return;
+                }
+
+                document.querySelectorAll('#tbody tr').forEach((row) => {
+                    const regNo = (row.cells[1]?.textContent || '').trim();
+                    const rowMarks = marks.rows[regNo] || {};
+
+                    row.querySelectorAll('.marks-input').forEach((input) => {
+                        if (input.readOnly) return;
+                        const fieldKey = input.dataset.fieldKey;
+                        if (!fieldKey) return;
+
+                        if (rowMarks[fieldKey] !== undefined) {
+                            input.value = rowMarks[fieldKey];
+                        } else if (input.dataset.legacyFieldKey && rowMarks[input.dataset.legacyFieldKey] !== undefined) {
+                            input.value = rowMarks[input.dataset.legacyFieldKey];
+                        }
+                    });
+
+                    const firstEditable = row.querySelector('.marks-input:not([readonly])');
+                    if (firstEditable) {
+                        calcRow(firstEditable);
+                    }
+                });
+            } catch (e) {
+                console.error('Error loading marks:', e);
+            }
+        }
+
+        function isClassLocked(classId) {
+            if (!classId) return false;
+            return localStorage.getItem(getLockKey(classId)) === 'true';
+        }
+
+        // Load classes dropdown
+        async function loadClasses() {
+            try {
+                const userId = getCurrentUserId();
+                if (!userId) return;
+                const response = await fetch(`/api/classes?user_id=${userId}`);
+                const classes = await response.json();
+                const select = document.getElementById('classFilter');
+
+                function getClassLabel(cls) {
+                    return (
+                        cls.name ||
+                        cls.class_name ||
+                        cls.className ||
+                        cls.class ||
+                        cls.title ||
+                        cls.section ||
+                        ''
+                    );
+                }
+
+                classes.forEach(cls => {
+                    const option = document.createElement('option');
+                    option.value = cls.id ?? cls.class_id ?? cls.classId ?? '';
+                    option.textContent = getClassLabel(cls);
+                    select.appendChild(option);
+                });
+
+                // Restore saved class
+                const savedClass = localStorage.getItem(CLASS_STORAGE_KEY);
+                if (savedClass && classes.some(c => String(c.id ?? c.class_id ?? c.classId) === String(savedClass))) {
+                    select.value = savedClass;
+                } else if (classes.length > 0) {
+                    const firstClassId = classes[0].id ?? classes[0].class_id ?? classes[0].classId ?? '';
+                    select.value = firstClassId;
+                    localStorage.setItem(CLASS_STORAGE_KEY, String(firstClassId));
+                }
+
+                if (select.value && select.selectedOptions[0] && select.selectedOptions[0].textContent.trim()) {
+                    localStorage.setItem('class', select.selectedOptions[0].textContent.trim());
+                }
+
+                if (select.value) {
+                    await loadStudents();
+                }
+            } catch (error) {
+                console.error('Error loading classes:', error);
+            }
+        }
+
+        // Load students for selected class
+        async function loadStudents() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) {
+                studentData = [];
+                students = [];
+                activitiesCIA1 = [];
+                activitiesCIA2 = [];
+                renderTable();
+                updateActivityList();
+                return;
+            }
+
+            try {
+                const userId = getCurrentUserId();
+                const response = await fetch(`/api/students?class_id=${classId}&user_id=${userId}`);
+                studentData = await response.json();
+                students = studentData.map(s => s.name);
+                loadActivitiesFromStorage();
+                loadFilterModesForCurrentClass();
+                renderTable();
+                loadMarksForCurrentClass();
+                applyLockState();
+                updateActivityList();
+            } catch (error) {
+                console.error('Error loading students:', error);
+            }
+        }
+
+        // Render table
+        function renderTable() {
+            // Build dynamic thead with grouped headers
+            const hasActivityCols = activitiesCIA1.length > 0 || activitiesCIA2.length > 0;
+            let theadHTML = '<tr><th rowspan="2">#</th><th rowspan="2">Reg No</th><th rowspan="2">Name</th>';
+            
+            if (activitiesCIA1.length > 0) {
+                theadHTML += `<th colspan="${activitiesCIA1.length + 1}">CIA 1 (10)</th>`;
+            }
+            if (activitiesCIA2.length > 0) {
+                theadHTML += `<th colspan="${activitiesCIA2.length + 1}">CIA 2 (10)</th>`;
+            }
+            
+            theadHTML += '<th rowspan="2">Mid (30)</th><th rowspan="2">Mid (25)</th><th rowspan="2">Mid (20)</th><th rowspan="2">Final (40)</th></tr>';
+
+            if (hasActivityCols) {
+                theadHTML += '<tr>';
+                activitiesCIA1.forEach(act => theadHTML += `<th>${act.name} (${act.maxMarks})<br><small>${act.date || 'No date'}</small></th>`);
+                if (activitiesCIA1.length > 0) {
+                    theadHTML += '<th>CIA 1 (10)</th>';
+                }
+                
+                activitiesCIA2.forEach(act => theadHTML += `<th>${act.name} (${act.maxMarks})<br><small>${act.date || 'No date'}</small></th>`);
+                if (activitiesCIA2.length > 0) {
+                    theadHTML += '<th>CIA 2 (10)</th>';
+                }
+                
+                theadHTML += '</tr>';
+            }
+
+            document.querySelector('thead').innerHTML = theadHTML;
+
+            // Build tbody
+            tbody.innerHTML = '';
+            students.forEach((s, i) => {
+                const regNo = studentData[i]?.reg_no || `REG${String(i + 1).padStart(3, "0")}`;
+                let rowHTML = `<tr><td>${i + 1}</td><td class="reg-no-cell">${regNo}</td><td>${s}</td>`;
+                
+                // Add CIA1 activity inputs
+                activitiesCIA1.forEach((act, idx) => {
+                    const fieldKey = getActivityFieldKey('cia1_act', act);
+                    const legacyFieldKey = getLegacyActivityFieldKey('cia1_act', act, idx);
+                    rowHTML += `<td class="activity-col"><input class="marks-input" type="number" min="0" max="${act.maxMarks}" data-max="${act.maxMarks}" data-field-key="${fieldKey}" data-legacy-field-key="${legacyFieldKey}" oninput="calcRow(this)" onkeydown="handleEnterKey(this, event)"></td>`;
+                });
+                if (activitiesCIA1.length > 0) {
+                    rowHTML += '<td class="summary-col"><input class="marks-input computed-input" type="number" readonly></td>';
+                }
+                
+                // Add CIA2 activity inputs
+                activitiesCIA2.forEach((act, idx) => {
+                    const fieldKey = getActivityFieldKey('cia2_act', act);
+                    const legacyFieldKey = getLegacyActivityFieldKey('cia2_act', act, idx);
+                    rowHTML += `<td class="activity-col"><input class="marks-input" type="number" min="0" max="${act.maxMarks}" data-max="${act.maxMarks}" data-field-key="${fieldKey}" data-legacy-field-key="${legacyFieldKey}" oninput="calcRow(this)" onkeydown="handleEnterKey(this, event)"></td>`;
+                });
+                if (activitiesCIA2.length > 0) {
+                    rowHTML += '<td class="summary-col"><input class="marks-input computed-input" type="number" readonly></td>';
+                }
+                
+                // Add Mid and Final columns
+                rowHTML += '<td class="summary-col"><input class="marks-input" type="number" min="0" max="30" data-max="30" data-field-key="mid_30" oninput="calcRow(this)" onkeydown="handleEnterKey(this, event)"></td><td class="summary-col"><input class="marks-input computed-input" type="number" readonly></td><td class="summary-col"><input class="marks-input computed-input" type="number" readonly></td><td class="summary-col"><input class="marks-input computed-input" type="number" readonly></td></tr>';
+                tbody.innerHTML += rowHTML;
+            });
+
+            // Auto-save marks when rendering
+            setTimeout(() => {
+                document.querySelectorAll('.marks-input').forEach(input => {
+                    input.addEventListener('blur', () => saveMarksForCurrentClass());
+                });
+            }, 100);
+
+            applyLockState();
+        }
+
+        // Calculate row totals
+        function calcRow(el) {
+            if (!validateMarkInput(el)) {
+                return;
+            }
+
+            const r = el.closest("tr");
+            
+            // CIA1 calculations
+            if (activitiesCIA1.length > 0) {
+                let cia1Values = [];
+                activitiesCIA1.forEach((act, idx) => {
+                    const cellIndex = 3 + idx;
+                    const val = r.cells[cellIndex].children[0].value || 0;
+                    cia1Values.push(+val);
+                });
+                
+                // Calculate CIA1 scaled (highest among activities)
+                const cia1ScaledIndex = 3 + activitiesCIA1.length;
+                r.cells[cia1ScaledIndex].children[0].value = applyActivityFilter(cia1Values, activitiesCIA1, filterModeCIA1);
+            }
+            
+            // CIA2 calculations
+            if (activitiesCIA2.length > 0) {
+                let cia2Values = [];
+                const cia2StartIndex = 3 + (activitiesCIA1.length > 0 ? activitiesCIA1.length + 1 : 0);
+                
+                activitiesCIA2.forEach((act, idx) => {
+                    const cellIndex = cia2StartIndex + idx;
+                    const val = r.cells[cellIndex].children[0].value || 0;
+                    cia2Values.push(+val);
+                });
+                
+                // Calculate CIA2 scaled (highest among activities)
+                const cia2ScaledIndex = cia2StartIndex + activitiesCIA2.length;
+                r.cells[cia2ScaledIndex].children[0].value = applyActivityFilter(cia2Values, activitiesCIA2, filterModeCIA2);
+            }
+            
+            // Mid calculations
+            const midIndex = 3 + 
+                (activitiesCIA1.length > 0 ? activitiesCIA1.length + 1 : 0) + 
+                (activitiesCIA2.length > 0 ? activitiesCIA2.length + 1 : 0);
+            
+            const mid = +r.cells[midIndex].children[0].value || 0;
+            r.cells[midIndex + 1].children[0].value = (mid / 30 * 25).toFixed(1);
+            r.cells[midIndex + 2].children[0].value = (mid / 30 * 20).toFixed(1);
+            
+            // Final total
+            let final = +r.cells[midIndex + 2].children[0].value;
+            if (activitiesCIA1.length > 0) {
+                final += +r.cells[3 + activitiesCIA1.length].children[0].value;
+            }
+            if (activitiesCIA2.length > 0) {
+                const cia2ScaledIdx = 3 + (activitiesCIA1.length > 0 ? activitiesCIA1.length + 1 : 0) + activitiesCIA2.length;
+                final += +r.cells[cia2ScaledIdx].children[0].value;
+            }
+            
+            r.cells[midIndex + 3].children[0].value = Math.round(final);
+        }
+
+        function applyActivityFilter(values, activityObjects, mode) {
+            const marks = values.map(v => +v || 0);
+            const marksWithPercent = marks.map((m, i) => (m / activityObjects[i].maxMarks) * 10);
+
+            if (mode === 'average-all') {
+                const avg = marksWithPercent.length
+                    ? marksWithPercent.reduce((sum, val) => sum + val, 0) / marksWithPercent.length
+                    : 0;
+                return Math.min(avg, 10).toFixed(1);
+            }
+
+            if (mode === 'average-best-two') {
+                const sorted = [...marksWithPercent].sort((a, b) => b - a);
+                const bestTwo = ((sorted[0] || 0) + (sorted[1] || 0)) / 2;
+                return Math.min(bestTwo, 10).toFixed(1);
+            }
+
+            return Math.max(...marksWithPercent, 0).toFixed(1);
+        }
+
+        function validateMarkInput(el) {
+            if (el.readOnly) {
+                return true;
+            }
+
+            const raw = el.value;
+            if (raw === '') {
+                return true;
+            }
+
+            const value = Number(raw);
+            const max = Number(el.dataset.max || 0);
+
+            if (!Number.isFinite(value) || value < 0 || (max > 0 && value > max)) {
+                showErrorMessage(`Invalid marks: enter a value between 0 and ${max}.`);
+                el.value = '';
+                el.focus();
+                return false;
+            }
+
+            closeErrorMessage();
+            return true;
+        }
+
+        function handleEnterKey(el, event) {
+            if (event.key !== 'Enter') {
+                return;
+            }
+
+            event.preventDefault();
+            calcRow(el);
+
+            const row = el.closest('tr');
+            const nextRow = row ? row.nextElementSibling : null;
+            if (!nextRow) {
+                return;
+            }
+
+            const currentCell = el.closest('td');
+            const cellIndex = Array.from(row.cells).indexOf(currentCell);
+            const nextInput = nextRow.cells[cellIndex] ? nextRow.cells[cellIndex].querySelector('input') : null;
+
+            if (nextInput && !nextInput.readOnly) {
+                nextInput.focus();
+                nextInput.select();
+            }
+        }
+
+        function showErrorMessage(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            errorText.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function closeErrorMessage() {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.classList.add('hidden');
+        }
+
+        // Get subject map
+        function getSubjectMap() {
+            try {
+                return JSON.parse(localStorage.getItem(SUBJECT_BY_CLASS_KEY) || '{}');
+            } catch (_) {
+                return {};
+            }
+        }
+
+        // Set subject for class
+        function setSubjectForClass(classId, subject) {
+            if (!classId) return;
+            const subjectMap = getSubjectMap();
+            subjectMap[classId] = subject;
+            localStorage.setItem(SUBJECT_BY_CLASS_KEY, JSON.stringify(subjectMap));
+        }
+
+        // Get subject for class
+        function getSubjectForClass(classId) {
+            if (!classId) return '';
+            const subjectMap = getSubjectMap();
+            return subjectMap[classId] || '';
+        }
+
+        // Persist subject name
+        function persistSubjectName() {
+            const classId = document.getElementById('classFilter').value || '';
+            const subject = document.getElementById('subjectName').value || '';
+            setSubjectForClass(classId, subject);
+            localStorage.setItem('subject', subject);
+        }
+
+        // Restore subject name for current class
+        function restoreSubjectNameForCurrentClass() {
+            const input = document.getElementById('subjectName');
+            if (!input) return;
+            const classId = document.getElementById('classFilter').value || '';
+            const classSubject = getSubjectForClass(classId);
+            input.value = classSubject || '';
+        }
+
+        // Class change handler
+        async function onClassChange() {
+            const classId = document.getElementById('classFilter').value || '';
+            localStorage.setItem(CLASS_STORAGE_KEY, classId);
+            const classSelect = document.getElementById('classFilter');
+            const classText = classSelect.selectedOptions[0] ? classSelect.selectedOptions[0].textContent : '';
+            if (classText) {
+                localStorage.setItem('class', classText);
+            }
+            restoreSubjectNameForCurrentClass();
+            await loadStudents();
+        }
+
+        function toggleFilter() {
+            document.getElementById('filterPanel').classList.toggle('active');
+        }
+
+        function toggleCIAFilterPanel() {
+            document.getElementById('ciaFilterPanel').classList.toggle('active');
+        }
+
+        function initKeyboardFlow() {
+            const fReg = document.getElementById('fReg');
+            const fType = document.getElementById('fType');
+            const fMin = document.getElementById('fMin');
+            const fMax = document.getElementById('fMax');
+
+            fReg.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                fType.focus();
+            });
+
+            fType.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                fMin.focus();
+            });
+
+            fMin.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                fMax.focus();
+            });
+
+            fMax.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                applyFilter();
+            });
+
+            setupEnterNavigation({
+                container: document.querySelector('#activityModal .modal-content'),
+                submitButton: document.getElementById('addActivityBtn')
+            });
+        }
+
+        function setFilterMode(cia, mode) {
+            if (cia === 'cia1') {
+                filterModeCIA1 = mode;
+            } else {
+                filterModeCIA2 = mode;
+            }
+
+            saveFilterModesForCurrentClass();
+
+            document.querySelectorAll('#tbody tr').forEach(row => {
+                const firstInput = row.querySelector('input:not([readonly])');
+                if (firstInput) {
+                    calcRow(firstInput);
+                }
+            });
+        }
+
+        function saveFilterModesForCurrentClass() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) return;
+
+            const payload = {
+                cia1: filterModeCIA1,
+                cia2: filterModeCIA2
+            };
+
+            localStorage.setItem(getFilterModeKey(classId), JSON.stringify(payload));
+        }
+
+        function loadFilterModesForCurrentClass() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) return;
+
+            const saved = localStorage.getItem(getFilterModeKey(classId));
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    filterModeCIA1 = parsed.cia1 || 'highest';
+                    filterModeCIA2 = parsed.cia2 || 'highest';
+                } catch (_) {
+                    filterModeCIA1 = 'highest';
+                    filterModeCIA2 = 'highest';
+                }
+            } else {
+                filterModeCIA1 = 'highest';
+                filterModeCIA2 = 'highest';
+            }
+
+            const cia1Radio = document.querySelector(`input[name="cia1FilterMode"][value="${filterModeCIA1}"]`);
+            const cia2Radio = document.querySelector(`input[name="cia2FilterMode"][value="${filterModeCIA2}"]`);
+
+            if (cia1Radio) cia1Radio.checked = true;
+            if (cia2Radio) cia2Radio.checked = true;
+        }
+
+        function applyFilter() {
+            const r = document.getElementById('fReg').value.toUpperCase();
+            const t = document.getElementById('fType').value;
+            const min = document.getElementById('fMin').value !== '' ? +document.getElementById('fMin').value : null;
+            const max = document.getElementById('fMax').value !== '' ? +document.getElementById('fMax').value : null;
+
+            const colMap = {
+                cia1: activitiesCIA1.length > 0 ? 3 + activitiesCIA1.length : null,
+                cia2: activitiesCIA2.length > 0 ? 3 + (activitiesCIA1.length > 0 ? activitiesCIA1.length + 1 : 0) + activitiesCIA2.length : null,
+                mid30: 3 + (activitiesCIA1.length > 0 ? activitiesCIA1.length + 1 : 0) + (activitiesCIA2.length > 0 ? activitiesCIA2.length + 1 : 0),
+                total: 3 + (activitiesCIA1.length > 0 ? activitiesCIA1.length + 1 : 0) + (activitiesCIA2.length > 0 ? activitiesCIA2.length + 1 : 0) + 3
+            };
+
+            document.querySelectorAll('#tbody tr').forEach(row => {
+                let show = !r || row.cells[1].innerText.toUpperCase().includes(r);
+                const col = colMap[t];
+
+                if (col !== null && col !== undefined) {
+                    const input = row.cells[col] ? row.cells[col].querySelector('input') : null;
+                    const v = input ? (+input.value || 0) : 0;
+                    if (min !== null && v < min) show = false;
+                    if (max !== null && v > max) show = false;
+                }
+
+                row.style.display = show ? '' : 'none';
+            });
+
+            updateVisibleRowNumbers();
+        }
+
+        function updateVisibleRowNumbers() {
+            let serial = 1;
+            document.querySelectorAll('#tbody tr').forEach(row => {
+                if (row.style.display === 'none') {
+                    return;
+                }
+
+                if (row.cells[0]) {
+                    row.cells[0].textContent = serial;
+                    serial += 1;
+                }
+            });
+        }
+
+        function clearFilters() {
+            document.getElementById('fReg').value = '';
+            document.getElementById('fType').value = '';
+            document.getElementById('fMin').value = '';
+            document.getElementById('fMax').value = '';
+            document.querySelectorAll('#tbody tr').forEach(row => {
+                row.style.display = '';
+            });
+
+            updateVisibleRowNumbers();
+        }
+
+        function applyLockState() {
+            const classId = document.getElementById('classFilter').value;
+            const isLocked = isClassLocked(classId);
+            
+            document.querySelectorAll('.marks-input').forEach(input => {
+                if (input.readOnly) {
+                    return;
+                }
+                input.disabled = isLocked;
+            });
+        }
+
+        function lockMarks() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) return;
+
+            saveMarksForCurrentClass();
+            localStorage.setItem(getLockKey(classId), 'true');
+            applyLockState();
+            showErrorMessage('✓ Marks locked for this class. Click Edit to modify.');
+            setTimeout(closeErrorMessage, 1800);
+        }
+
+        function unlockMarks() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) return;
+
+            localStorage.setItem(getLockKey(classId), 'false');
+            applyLockState();
+            showErrorMessage('✓ Edit mode enabled for this class.');
+            setTimeout(closeErrorMessage, 1400);
+        }
+
+        function exportTableData() {
+            const table = document.querySelector('.table-wrap table');
+            if (!table) {
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showErrorMessage('Export failed: Excel library not loaded.');
+                return;
+            }
+
+            const rows = Array.from(table.querySelectorAll('tr'));
+            const matrix = rows.map((row) => {
+                const cells = Array.from(row.querySelectorAll('th, td'));
+                return cells.map((cell) => {
+                    const input = cell.querySelector('input');
+                    return input ? (input.value || '') : (cell.textContent || '').trim();
+                });
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(matrix);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Activity');
+
+            const subject = (document.getElementById('subjectName').value || 'subject').replace(/\s+/g, '_');
+            const fileName = `activity_${subject}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // Modal functions
+        function openModal() {
+            document.getElementById('activityModal').style.display = 'flex';
+            updateActivityList();
+            checkMaxMarksInput();
+        }
+
+        function closeModal() {
+            document.getElementById('activityModal').style.display = 'none';
+            document.getElementById('activityName').value = '';
+            document.getElementById('maxMarks').value = '';
+            document.getElementById('activityDate').value = '';
+            const errorEl = document.getElementById('maxMarksError');
+            if (errorEl) errorEl.style.display = 'none';
+        }
+
+        function checkMaxMarksInput() {
+            const maxInput = document.getElementById('maxMarks');
+            const errorEl = document.getElementById('maxMarksError');
+            if (!maxInput || !errorEl) return;
+
+            const value = +maxInput.value;
+            if (value > 0 && value < 10) {
+                errorEl.style.display = 'block';
+            } else {
+                errorEl.style.display = 'none';
+            }
+        }
+
+        function addActivity() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) {
+                showErrorMessage('Please select a class before adding activities.');
+                return;
+            }
+
+            const cia = document.getElementById('ciaSelect').value;
+            const name = document.getElementById('activityName').value.trim();
+            const max = +document.getElementById('maxMarks').value;
+            const date = document.getElementById('activityDate').value;
+
+            if (!name || !max || max < 10) {
+                const errorEl = document.getElementById('maxMarksError');
+                if (errorEl) errorEl.style.display = 'block';
+                return;
+            }
+
+            if (cia === 'cia1') {
+                activitiesCIA1.push({ id: generateActivityId(), name, maxMarks: max, date: date || new Date().toISOString().split('T')[0] });
+            } else {
+                activitiesCIA2.push({ id: generateActivityId(), name, maxMarks: max, date: date || new Date().toISOString().split('T')[0] });
+            }
+
+            saveMarksForCurrentClass();
+            saveActivitiesToStorage();
+            renderTable();
+            loadMarksForCurrentClass();
+            updateActivityList();
+            document.getElementById('activityName').value = '';
+            document.getElementById('maxMarks').value = '';
+            document.getElementById('activityDate').value = '';
+            checkMaxMarksInput();
+        }
+
+        async function editActivity(cia, idx) {
+            const activities = cia === 'cia1' ? activitiesCIA1 : activitiesCIA2;
+            const current = activities[idx];
+            if (!current) return;
+
+            const newName = prompt('Edit activity name', current.name);
+            if (newName === null) return;
+
+            const newMaxText = prompt('Edit max marks (minimum 10)', String(current.maxMarks));
+            if (newMaxText === null) return;
+            const newMax = Number(newMaxText);
+
+            if (!newName.trim() || !Number.isFinite(newMax) || newMax < 10) {
+                showErrorMessage('Invalid activity details. Max marks must be at least 10.');
+                return;
+            }
+
+            activities[idx] = {
+                ...current,
+                name: newName.trim(),
+                maxMarks: newMax
+            };
+
+            saveMarksForCurrentClass();
+            saveActivitiesToStorage();
+            renderTable();
+            loadMarksForCurrentClass();
+            updateActivityList();
+        }
+
+        function updateActivityList() {
+            let list = '';
+
+            if (activitiesCIA1.length > 0 || activitiesCIA2.length > 0) {
+                list = '<h4 style="margin: 8px 0 10px 0; font-size: 12px; color: #555; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Added Activities</h4>';
+            } else {
+                list = '<div style="font-size: 12px; color: #7f8c8d; padding: 6px 2px;">No activities added yet.</div>';
+            }
+
+            activitiesCIA1.forEach((act, idx) => {
+                list += `<div class="activity-item">
+                    <span style="flex: 1;">CIA1: <strong>${act.name}</strong> (${act.maxMarks})</span>
+                    <div style="display: flex; gap: 6px;">
+                        <button onclick="editActivity('cia1',${idx})" style="background: #667eea; padding: 4px 8px; border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 11px; font-weight: 600;">Edit</button>
+                        <button onclick="removeActivity('cia1',${idx})" style="background: #ff416c; padding: 4px 8px; border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 11px; font-weight: 600;">Remove</button>
+                    </div>
+                </div>`;
+            });
+
+            activitiesCIA2.forEach((act, idx) => {
+                list += `<div class="activity-item">
+                    <span style="flex: 1;">CIA2: <strong>${act.name}</strong> (${act.maxMarks})</span>
+                    <div style="display: flex; gap: 6px;">
+                        <button onclick="editActivity('cia2',${idx})" style="background: #667eea; padding: 4px 8px; border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 11px; font-weight: 600;">Edit</button>
+                        <button onclick="removeActivity('cia2',${idx})" style="background: #ff416c; padding: 4px 8px; border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 11px; font-weight: 600;">Remove</button>
+                    </div>
+                </div>`;
+            });
+
+            document.getElementById('activityList').innerHTML = list;
+        }
+
+        async function removeActivity(cia, idx) {
+            const confirmed = await showConfirm(
+                'Are you sure you want to remove this activity?',
+                'Remove Activity'
+            );
+            if (!confirmed) return;
+
+            const activities = cia === 'cia1' ? activitiesCIA1 : activitiesCIA2;
+            activities.splice(idx, 1);
+
+            saveMarksForCurrentClass();
+            saveActivitiesToStorage();
+            renderTable();
+            loadMarksForCurrentClass();
+            updateActivityList();
+        }
+
+        function closeSummary() {
+            document.getElementById('summaryPanel').style.display = 'none';
+        }
+
+        function generateSummary() {
+            const summaryType = document.getElementById('summaryType').value;
+            const rows = Array.from(document.querySelectorAll('#tbody tr'));
+            
+            if (rows.length === 0) {
+                showErrorMessage('No student data available for summary.');
+                return;
+            }
+
+            let columnIndex = -1;
+            let maxValue = 0;
+            let label = '';
+
+            // Determine which column to summarize
+            if (summaryType === 'cia1' && activitiesCIA1.length > 0) {
+                columnIndex = 3 + activitiesCIA1.length; // CIA1 total column
+                maxValue = 10;
+                label = 'CIA 1 (10)';
+            } else if (summaryType === 'cia2' && activitiesCIA2.length > 0) {
+                columnIndex = 3 + (activitiesCIA1.length > 0 ? activitiesCIA1.length + 1 : 0) + activitiesCIA2.length;
+                maxValue = 10;
+                label = 'CIA 2 (10)';
+            } else if (summaryType === 'mid') {
+                columnIndex = 3 + (activitiesCIA1.length > 0 ? activitiesCIA1.length + 1 : 0) + (activitiesCIA2.length > 0 ? activitiesCIA2.length + 1 : 0);
+                maxValue = 30;
+                label = 'Mid Sem (30)';
+            } else {
+                showErrorMessage(`No activities defined for ${label}. Please add activities first.`);
+                return;
+            }
+
+            // Extract marks
+            const marks = [];
+            rows.forEach(row => {
+                const cell = row.cells[columnIndex];
+                if (cell) {
+                    const input = cell.querySelector('input');
+                    if (input && input.value) {
+                        marks.push(parseFloat(input.value));
+                    }
+                }
+            });
+
+            if (marks.length === 0) {
+                showErrorMessage(`No marks entered for ${label}.`);
+                return;
+            }
+
+            // Calculate statistics
+            const stats = calculateStatistics(marks, maxValue);
+            displaySummary(label, stats, marks);
+        }
+
+        function calculateStatistics(marks, maxValue) {
+            const sorted = [...marks].sort((a, b) => a - b);
+            const sum = marks.reduce((a, b) => a + b, 0);
+            const mean = sum / marks.length;
+            const variance = marks.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / marks.length;
+            const stdDev = Math.sqrt(variance);
+            const median = marks.length % 2 === 0
+                ? (sorted[marks.length / 2 - 1] + sorted[marks.length / 2]) / 2
+                : sorted[Math.floor(marks.length / 2)];
+
+            // Grade distribution
+            const gradeRanges = {
+                'O (90-100)': marks.filter(m => m >= (maxValue * 0.9)).length,
+                'A+ (80-89)': marks.filter(m => m >= (maxValue * 0.8) && m < (maxValue * 0.9)).length,
+                'A (70-79)': marks.filter(m => m >= (maxValue * 0.7) && m < (maxValue * 0.8)).length,
+                'B+ (60-69)': marks.filter(m => m >= (maxValue * 0.6) && m < (maxValue * 0.7)).length,
+                'B (50-59)': marks.filter(m => m >= (maxValue * 0.5) && m < (maxValue * 0.6)).length,
+                'C (<50)': marks.filter(m => m < (maxValue * 0.5)).length
+            };
+
+            return {
+                totalStudents: marks.length,
+                mean: mean.toFixed(2),
+                median: median.toFixed(2),
+                stdDev: stdDev.toFixed(2),
+                min: Math.min(...marks).toFixed(2),
+                max: Math.max(...marks).toFixed(2),
+                gradeRanges: gradeRanges
+            };
+        }
+
+        function displaySummary(label, stats, marks) {
+            const panel = document.getElementById('summaryPanel');
+            const content = document.getElementById('summaryContent');
+            
+            let html = `
+                <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px; border-radius: 8px;">
+                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">Total Students</div>
+                    <div style="font-size: 24px; font-weight: 700;">${stats.totalStudents}</div>
+                </div>
+                
+                <div style="background: #f0f2f5; padding: 15px; border-radius: 8px;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Mean (Average)</div>
+                    <div style="font-size: 24px; font-weight: 700; color: #667eea;">${stats.mean}</div>
+                </div>
+                
+                <div style="background: #f0f2f5; padding: 15px; border-radius: 8px;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Median</div>
+                    <div style="font-size: 24px; font-weight: 700; color: #764ba2;">${stats.median}</div>
+                </div>
+                
+                <div style="background: #f0f2f5; padding: 15px; border-radius: 8px;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Std Deviation</div>
+                    <div style="font-size: 24px; font-weight: 700; color: #27ae60;">${stats.stdDev}</div>
+                </div>
+                
+                <div style="background: #f0f2f5; padding: 15px; border-radius: 8px;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Minimum</div>
+                    <div style="font-size: 24px; font-weight: 700; color: #e74c3c;">${stats.min}</div>
+                </div>
+                
+                <div style="background: #f0f2f5; padding: 15px; border-radius: 8px;">
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">Maximum</div>
+                    <div style="font-size: 24px; font-weight: 700; color: #16a34a;">${stats.max}</div>
+                </div>
+            `;
+
+            // Add grade distribution
+            let gradeHtml = '<div style="grid-column: 1 / -1; background: white; padding: 15px; border-radius: 8px; border: 1px solid #eee;"><h4 style="margin: 0 0 12px 0; color: #333;">Grade Distribution</h4>';
+            
+            Object.entries(stats.gradeRanges).forEach(([grade, count]) => {
+                const percentage = ((count / stats.totalStudents) * 100).toFixed(1);
+                gradeHtml += `
+                    <div style="display: flex; align-items: center; margin-bottom: 10px; justify-content: space-between;">
+                        <span style="font-size: 13px; font-weight: 500;">${grade}</span>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 150px; height: 20px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                <div style="width: ${percentage}%; height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); transition: width 0.3s;" ></div>
+                            </div>
+                            <span style="font-size: 12px; color: #666; min-width: 50px;">${count} (${percentage}%)</span>
+                        </div>
+                    </div>
+                `;
+            });
+            gradeHtml += '</div>';
+
+            content.innerHTML = html + gradeHtml;
+            panel.style.display = 'block';
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Save activities to localStorage
+        function saveActivitiesToStorage() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) return;
+
+            ensureActivitiesHaveIds();
+            const payload = {
+                cia1: activitiesCIA1,
+                cia2: activitiesCIA2
+            };
+
+            localStorage.setItem(getActivitiesKey(classId), JSON.stringify(payload));
+        }
+
+        // Load activities from localStorage
+        function loadActivitiesFromStorage() {
+            const classId = document.getElementById('classFilter').value;
+            if (!classId) {
+                activitiesCIA1 = [];
+                activitiesCIA2 = [];
+                return;
+            }
+
+            const saved = localStorage.getItem(getActivitiesKey(classId));
+            if (!saved) {
+                activitiesCIA1 = [];
+                activitiesCIA2 = [];
+                return;
+            }
+
+            try {
+                const payload = JSON.parse(saved);
+                activitiesCIA1 = Array.isArray(payload?.cia1) ? payload.cia1 : [];
+                activitiesCIA2 = Array.isArray(payload?.cia2) ? payload.cia2 : [];
+                ensureActivitiesHaveIds();
+                saveActivitiesToStorage();
+            } catch (_) {
+                activitiesCIA1 = [];
+                activitiesCIA2 = [];
+            }
+        }
+
+        // Initialize
+        async function init() {
+            await loadClasses();
+            restoreSubjectNameForCurrentClass();
+            updateActivityList();
+            initKeyboardFlow();
+        }
+
+        // Close modal on overlay click
+        document.getElementById('activityModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        init();
+    </script>
+
+</body>
+
+</html>

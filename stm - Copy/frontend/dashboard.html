@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Student System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>Student System</h2>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="students.html">Student Details</a>
+        <a href="attendance.html">Attendance</a>
+        <a href="activity.html">Activity</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Dashboard</h1>
+            <button class="btn" id="logoutBtn">Logout</button>
+        </div>
+
+        <div class="card">
+            <h3>Welcome to Student Activity Management System</h3>
+            <p style="margin-top: 10px;">Select an option from the sidebar to manage classes, students, activities,
+                attendance, and grades.</p>
+        </div>
+
+        <div class="card">
+            <h3>Quick Actions - Classes</h3>
+            <form id="classForm" class="flex gap-10" style="margin-top: 15px;">
+                <input type="text" id="className" placeholder="Class Name (e.g., CSE)" required>
+                <input type="text" id="section" placeholder="Section (e.g., A)" required>
+                <button type="submit" class="btn">Add Class</button>
+            </form>
+            <div id="classesList" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await apiCall('/api/auth/logout', 'POST');
+            localStorage.removeItem('session');
+            window.location.href = 'login.html';
+        });
+
+        async function loadClasses() {
+            const userId = getCurrentUserId();
+            if (!userId) return;
+            const classes = await apiCall(`/api/classes?user_id=${userId}`);
+            let html = '<ul>';
+            classes.forEach(c => {
+                html += `<li>${c.class_name} - Section ${c.section}</li>`;
+            });
+            html += '</ul>';
+            document.getElementById('classesList').innerHTML = html;
+        }
+
+        document.getElementById('classForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const class_name = document.getElementById('className').value;
+            const section = document.getElementById('section').value;
+            const userId = getCurrentUserId();
+            await apiCall('/api/classes', 'POST', { class_name, section, user_id: userId });
+            document.getElementById('classForm').reset();
+            loadClasses();
+        });
+
+        setupEnterNavigation({
+            container: document.getElementById('classForm'),
+            submitButton: document.querySelector('#classForm button[type="submit"]')
+        });
+
+        loadClasses();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Student Manager</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .login-page {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            background: linear-gradient(rgba(44, 27, 61, 0.85), rgba(70, 40, 100, 0.9)), 
+                        url('images/college-building.jpg') center/cover no-repeat fixed;
+            position: relative;
+            overflow-x: hidden;
+            flex-direction: column;
+        }
+
+        .login-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(102, 126, 234, 0.15) 0%, transparent 50%);
+        }
+
+        .login-page::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            top: 0;
+            background: radial-gradient(circle at 70% 50%, rgba(118, 75, 162, 0.15) 0%, transparent 50%);
+        }
+
+        .login-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            margin: 100px auto 40px;
+            padding: 20px;
+            gap: 60px;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .college-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-logo {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+        }
+
+        .header-text h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c1b3d;
+            line-height: 1.2;
+        }
+
+        .header-text p {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-branding {
+            flex: 1;
+            color: white;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .college-logo {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .college-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .college-name {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
+            line-height: 1.3;
+        }
+
+        .college-location {
+            font-size: 18px;
+            font-weight: 500;
+            opacity: 0.95;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .app-tagline {
+            font-size: 24px;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-box {
+            background: white;
+            padding: 50px 45px;
+            border-radius: 20px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 440px;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 35px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e8ecef;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background: #fff;
+        }
+
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrapper input {
+            padding-right: 50px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #7f8c8d;
+            font-size: 20px;
+            user-select: none;
+            transition: color 0.3s ease;
+        }
+
+        .toggle-password:hover {
+            color: #667eea;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .forgot-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #667eea;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .reset-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .reset-modal.active {
+            display: flex;
+        }
+
+        .reset-card {
+            width: 100%;
+            max-width: 460px;
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+        }
+
+        .reset-card h3 {
+            margin: 0 0 8px;
+            color: #2c3e50;
+            font-size: 22px;
+        }
+
+        .reset-card p {
+            margin: 0 0 16px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .reset-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            background: #fff;
+            color: #374151;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media (max-width: 968px) {
+            .college-header {
+                padding: 15px 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .header-logo {
+                width: 50px;
+                height: 50px;
+            }
+
+            .header-text h1 {
+                font-size: 18px;
+            }
+
+            .header-text p {
+                font-size: 10px;
+            }
+
+            .login-container {
+                flex-direction: column;
+                gap: 30px;
+                margin: 80px auto 40px;
+                padding: 15px;
+            }
+
+            .login-branding {
+                max-width: 100%;
+            }
+
+            .college-logo {
+                width: 150px;
+                height: 150px;
+            }
+
+            .college-name {
+                font-size: 24px;
+            }
+
+            .app-tagline {
+                font-size: 18px;
+            }
+
+            .login-box {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="login-page">
+    <!-- College Header -->
+    <header class="college-header">
+        <img src="images/college-logo.png" alt="St. Joseph's University Logo" class="header-logo">
+        <div class="header-text">
+            <h1>ST JOSEPH'S UNIVERSITY</h1>
+            <p>Bengaluru, India</p>
+        </div>
+    </header>
+
+    <div class="login-container">
+        <!-- Branding Section -->
+        <div class="login-branding">
+            <div class="college-logo">
+                <img src="images/SoIT-logo.jpeg" alt="School of Internet Technology Logo">
+            </div>
+            <h1 class="college-name">School of Internet Technology</h1>
+            <p class="college-location">Dr Prasad C N</p>
+            <div class="app-tagline">
+                📚 Student Management System<br>
+                <small style="font-size: 16px; opacity: 0.8; font-weight: 400;">Manage Students, Attendance & Activities</small>
+            </div>
+        </div>
+
+        <!-- Login Form Section -->
+        <div class="login-box">
+            <h2>Welcome Back!</h2>
+            <p class="login-subtitle">Please login to access your dashboard</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                        <span class="toggle-password" onclick="togglePasswordVisibility('password', this)">👁️</span>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+            <a class="forgot-link" id="forgotPasswordLink">Forgot Password?</a>
+        </div>
+    </div>
+
+    <div class="reset-modal" id="resetModal">
+        <div class="reset-card">
+            <h3>Reset Password</h3>
+            <p>Enter your email, verification code, and new password.</p>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="resetEmail" placeholder="Enter your registered email">
+            </div>
+
+            <div class="reset-actions">
+                <button class="btn-secondary" id="closeResetModalBtn" type="button">Close</button>
+                <button class="login-btn" id="sendResetCodeBtn" type="button" style="margin-top: 0;">Send Code</button>
+            </div>
+
+            <div class="form-group" style="margin-top: 16px;">
+                <label>Verification Code</label>
+                <input type="text" id="resetCode" placeholder="6-digit code" maxlength="6">
+            </div>
+
+            <div class="form-group">
+                <label>New Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="resetNewPassword" placeholder="At least 8 characters">
+                    <span class="toggle-password" onclick="togglePasswordVisibility('resetNewPassword', this)">👁️</span>
+                </div>
+            </div>
+
+            <div class="reset-actions">
+                <button class="login-btn" id="confirmResetBtn" type="button" style="margin-top: 0;">Update Password</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Toggle password visibility
+        function togglePasswordVisibility(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = 'Hide';
+                icon.style.fontSize = '13px';
+                icon.style.fontWeight = '600';
+            } else {
+                input.type = 'password';
+                icon.textContent = '👁️';
+                icon.style.fontSize = '20px';
+                icon.style.fontWeight = 'normal';
+            }
+        }
+
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = loginForm.querySelector('.login-btn');
+        const originalBtnText = loginBtn.textContent;
+        const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+        const resetModal = document.getElementById('resetModal');
+        const closeResetModalBtn = document.getElementById('closeResetModalBtn');
+        const sendResetCodeBtn = document.getElementById('sendResetCodeBtn');
+        const confirmResetBtn = document.getElementById('confirmResetBtn');
+
+        function openResetModal() {
+            resetModal.classList.add('active');
+            document.getElementById('resetEmail').value = document.getElementById('email').value || '';
+            document.getElementById('resetCode').value = '';
+            document.getElementById('resetNewPassword').value = '';
+            document.getElementById('resetEmail').focus();
+        }
+
+        function closeResetModal() {
+            resetModal.classList.remove('active');
+        }
+
+        setupEnterNavigation({
+            container: loginForm,
+            submitButton: loginBtn
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Disable button and show loading state
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Logging in...';
+            loginBtn.style.opacity = '0.7';
+
+            try {
+                const res = await apiCall('/api/auth/login', 'POST', { email, password });
+                if (res.session) {
+                    localStorage.setItem('session', JSON.stringify(res.session));
+                    showSuccess('Login successful! Redirecting...');
+                    setTimeout(() => {
+                        window.location.href = 'students.html';
+                    }, 1000);
+                }
+            } catch (error) {
+                showError(error.message || 'Invalid email or password. Please try again.');
+                // Re-enable button
+                loginBtn.disabled = false;
+                loginBtn.textContent = originalBtnText;
+                loginBtn.style.opacity = '1';
+            }
+        });
+
+        forgotPasswordLink.addEventListener('click', openResetModal);
+        closeResetModalBtn.addEventListener('click', closeResetModal);
+
+        resetModal.addEventListener('click', (event) => {
+            if (event.target === resetModal) {
+                closeResetModal();
+            }
+        });
+
+        sendResetCodeBtn.addEventListener('click', async () => {
+            const email = (document.getElementById('resetEmail').value || '').trim().toLowerCase();
+            if (!email) {
+                showError('Please enter your email');
+                return;
+            }
+
+            sendResetCodeBtn.disabled = true;
+            const oldText = sendResetCodeBtn.textContent;
+            sendResetCodeBtn.textContent = 'Sending...';
+
+            try {
+                const response = await apiCall('/api/auth/password-reset/request', 'POST', { email });
+                showSuccess(response.message || 'Reset code sent if email exists');
+                document.getElementById('resetCode').focus();
+            } catch (error) {
+                showError(error.message || 'Failed to send reset code');
+            } finally {
+                sendResetCodeBtn.disabled = false;
+                sendResetCodeBtn.textContent = oldText;
+            }
+        });
+
+        confirmResetBtn.addEventListener('click', async () => {
+            const email = (document.getElementById('resetEmail').value || '').trim().toLowerCase();
+            const code = (document.getElementById('resetCode').value || '').trim();
+            const newPassword = document.getElementById('resetNewPassword').value || '';
+
+            if (!email || !code || !newPassword) {
+                showError('Email, code and new password are required');
+                return;
+            }
+
+            confirmResetBtn.disabled = true;
+            const oldText = confirmResetBtn.textContent;
+            confirmResetBtn.textContent = 'Updating...';
+
+            try {
+                const response = await apiCall('/api/auth/password-reset/confirm', 'POST', {
+                    email,
+                    code,
+                    newPassword
+                });
+                showSuccess(response.message || 'Password updated');
+                closeResetModal();
+            } catch (error) {
+                showError(error.message || 'Failed to reset password');
+            } finally {
+                confirmResetBtn.disabled = false;
+                confirmResetBtn.textContent = oldText;
+            }
+        });
+    </script>
+</body>
+
+</html>
